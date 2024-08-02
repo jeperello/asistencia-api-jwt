@@ -27,8 +27,10 @@ public class SetupDataLoader implements
     @Transactional
     public void onApplicationEvent(ContextRefreshedEvent event) {
 
-        createRoleIfNotFound("ROLE_ADMIN", "Administrador del sitio");
-        createRoleIfNotFound("ROLE_USER", "Usuario");
+        createRoleIfNotFound("ROLE_ADMIN", "User Admin");
+        createRoleIfNotFound("ROLE_STUDENT", "Students users");
+        createRoleIfNotFound("ROLE_TEACHER", "Teacher users");
+        createRoleIfNotFound("ROLE_PRECEPTOR", "Teacher users");
         Role adminRole = roleRepository.findByName("ROLE_ADMIN");
 
         UserInfo user = new UserInfo();
@@ -41,7 +43,6 @@ public class SetupDataLoader implements
         user.setPassword("test");
         user.setEmail("test@test.com");
         user.setRole(adminRole);
-        user.setEnabled(true);
         userRepository.save(user);
 
         alreadySetup = true;

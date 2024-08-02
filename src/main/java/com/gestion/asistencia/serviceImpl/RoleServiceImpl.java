@@ -1,5 +1,6 @@
 package com.gestion.asistencia.serviceImpl;
 
+import com.gestion.asistencia.exception.AlreadyExistException;
 import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.entity.Role;
 import com.gestion.asistencia.repository.RoleRepository;
@@ -21,6 +22,10 @@ class RoleServiceImpl implements RoleService {
 
     @Override
     public Role createRole(Role newRole) {
+        Role role = repository.findByName(newRole.getName());
+        if (role != null) {
+            throw new AlreadyExistException("Role", newRole.getName());
+        }
         return repository.save(newRole);
     }
 

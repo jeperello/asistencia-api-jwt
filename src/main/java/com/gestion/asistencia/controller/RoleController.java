@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// TODO a mi parecer SOLO UN ADMIN deberia tener acceso a este controlador.
 @RestController
 @RequestMapping("/role")
 class RoleController {
