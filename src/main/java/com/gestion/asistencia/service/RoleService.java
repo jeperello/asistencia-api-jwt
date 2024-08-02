@@ -1,7 +1,7 @@
 package com.gestion.asistencia.service;
 
 
-import com.gestion.asistencia.model.Role;
+import com.gestion.asistencia.entity.Role;
 
 import java.util.List;
 

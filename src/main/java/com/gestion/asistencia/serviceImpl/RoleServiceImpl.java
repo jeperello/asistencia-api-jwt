@@ -1,7 +1,7 @@
 package com.gestion.asistencia.serviceImpl;
 
 import com.gestion.asistencia.exception.NotFoundException;
-import com.gestion.asistencia.model.Role;
+import com.gestion.asistencia.entity.Role;
 import com.gestion.asistencia.repository.RoleRepository;
 import com.gestion.asistencia.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;

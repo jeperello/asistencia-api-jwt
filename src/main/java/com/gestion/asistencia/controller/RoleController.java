@@ -1,6 +1,6 @@
 package com.gestion.asistencia.controller;
 
-import com.gestion.asistencia.model.Role;
+import com.gestion.asistencia.entity.Role;
 import com.gestion.asistencia.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,7 +26,7 @@ class RoleController {
     }
 
     @PostMapping()
-    Role createEmployee(@RequestBody Role newRole) {
+    Role create(@RequestBody Role newRole) {
         return service.createRole(newRole);
     }
 

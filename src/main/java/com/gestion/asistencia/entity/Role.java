@@ -1,4 +1,4 @@
-package com.gestion.asistencia.model;
+package com.gestion.asistencia.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,5 +18,8 @@ public class Role {
     public Role(String name, String description) {
         this.name = name;
         this.description = description;
+    }
+    public Role(String name) {
+        this.name = name;
     }
 }
