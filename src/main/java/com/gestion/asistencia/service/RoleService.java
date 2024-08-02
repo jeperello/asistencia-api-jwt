@@ -1,0 +1,14 @@
+package com.gestion.asistencia.service;
+
+
+import com.gestion.asistencia.model.Role;
+
+import java.util.List;
+
+public interface RoleService {
+    List<Role> getAll();
+    Role createRole(Role newRole);
+    Role getRole(Long id);
+    Role updateRole(Role newRolee, Long id);
+    void deleteRole(Long id);
+}

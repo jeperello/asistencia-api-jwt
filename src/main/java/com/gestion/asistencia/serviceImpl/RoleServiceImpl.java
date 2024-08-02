@@ -1,0 +1,48 @@
+package com.gestion.asistencia.serviceImpl;
+
+import com.gestion.asistencia.exception.NotFoundException;
+import com.gestion.asistencia.model.Role;
+import com.gestion.asistencia.repository.RoleRepository;
+import com.gestion.asistencia.service.RoleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+class RoleServiceImpl implements RoleService {
+    @Autowired
+    RoleRepository repository;
+
+    @Override
+    public List<Role> getAll() {
+        return repository.findAll();
+    }
+
+    @Override
+    public Role createRole(Role newRole) {
+        return repository.save(newRole);
+    }
+
+    @Override
+    public Role getRole(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new NotFoundException(id, "Role"));
+    }
+
+    @Override
+    public Role updateRole(Role newRole, Long id) {
+        return repository.findById(id)
+                .map(role -> {
+                    role.setName(newRole.getName());
+                    role.setDescription(newRole.getDescription());
+                    return repository.save(newRole);
+                })
+                .orElseThrow(() -> new NotFoundException(id, "Role"));
+    }
+
+    @Override
+    public void deleteRole(Long id) {
+        repository.deleteById(id);
+    }
+}
