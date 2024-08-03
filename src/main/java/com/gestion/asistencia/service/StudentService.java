@@ -9,4 +9,5 @@ public interface StudentService {
     UserInfo createStudent(UserInfo newUser);
     List<UserInfo> getEnabledStudents();
     UserInfo getStudent(Long id);
+    void disableStudent(Long id);
 }

@@ -40,6 +40,7 @@ public class SetupDataLoader implements
         roleService.createRoleIfNotFound("ROLE_PRECEPTOR", "Teacher users");
         createAdmin();
         createStudent();
+        createStudent2();
         alreadySetup = true;
     }
 
@@ -64,6 +65,22 @@ public class SetupDataLoader implements
 
         UserInfo user = new UserInfo();
         user.setDni(33333333L);
+        user.setFirstName("Faustino");
+        user.setLastName("Sarmiento");
+        // TODO revisar error Encoder
+        //user.setPassword(passwordEncoder.encode("test"));
+        user.setNationality("argentino");
+        user.setPassword("test");
+        user.setEmail("student@test.com");
+        user.setRole(studentRole);
+        userRepository.save(user);
+    }
+
+    private void createStudent2() {
+        Role studentRole = roleRepository.findByName(sRole);
+
+        UserInfo user = new UserInfo();
+        user.setDni(43333333L);
         user.setFirstName("Faustino");
         user.setLastName("Sarmiento");
         // TODO revisar error Encoder

@@ -5,6 +5,7 @@ import com.gestion.asistencia.entity.Role;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.enums.Roles;
 import com.gestion.asistencia.exception.AlreadyExistException;
+import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.repository.RoleRepository;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.StudentService;
@@ -40,6 +41,15 @@ class StudentServiceImpl implements StudentService {
     @Override
     public UserInfo getStudent(Long id) {
         return userRepository.findByRoleNameAndDni(sRole, id);
+    }
+
+    @Override
+    public void disableStudent(Long id) {
+        Optional<UserInfo> userExist = Optional.ofNullable(userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(id, "Student")));
+        UserInfo student = userExist.get();
+        student.setEnabled(false);
+        userRepository.save(student);
     }
 
     @Override
