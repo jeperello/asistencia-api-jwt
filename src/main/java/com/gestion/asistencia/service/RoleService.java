@@ -11,4 +11,5 @@ public interface RoleService {
     Role getRole(Long id);
     Role updateRole(Role newRolee, Long id);
     void deleteRole(Long id);
+    Role createRoleIfNotFound(String name, String description);
 }

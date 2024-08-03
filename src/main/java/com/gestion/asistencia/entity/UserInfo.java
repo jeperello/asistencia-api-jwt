@@ -8,7 +8,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import lombok.Data;
@@ -20,7 +22,9 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class UserInfo {
-// El nombre User es una de las palabras reservadas por H2, por eso queda como UserInfo
+    // El nombre User es una de las palabras reservadas por H2, por eso queda como UserInfo
+    // Esta tabla guardara los datos de todos los usuarios, y los diferenciare por el role.
+    // No lo vi necesario.
     @Id
     @Basic(optional = false)
     @Column(name = "dni", unique=true, nullable = false)
@@ -31,10 +35,12 @@ public class UserInfo {
     private String email;
     private String password;
     private String nationality;
-    private boolean enabled;
+    @JsonIgnore
+    private boolean enabled = true;
+    @JsonIgnore
     private boolean tokenExpired;
 
     @JsonIgnore
-    @OneToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private Role role;
 }
