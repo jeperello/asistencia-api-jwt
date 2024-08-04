@@ -62,4 +62,11 @@ class AttendanceController {
         return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
     }
 
+    //justify group attendance
+    @PostMapping("/attendanceGroup")
+    ResponseEntity<String> attendanceGroup(@RequestBody List<AttendanceDto> attendanceList) {
+        service.createAttendanceGroup(attendanceList);
+        return new ResponseEntity<>("Attendance Group created.", HttpStatus.CREATED);
+    }
+
 }

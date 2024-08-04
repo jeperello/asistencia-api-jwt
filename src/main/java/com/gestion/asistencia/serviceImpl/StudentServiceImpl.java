@@ -57,4 +57,8 @@ class StudentServiceImpl implements StudentService {
         return userRepository.findByRoleNameAndEnabled(sRole, true);
     }
 
+    @Override
+    public Integer getCountEnabledStudents() {
+        return userRepository.findByRoleNameAndEnabled(sRole, true).size();
+    }
 }

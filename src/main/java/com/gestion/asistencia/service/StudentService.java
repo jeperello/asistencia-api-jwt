@@ -10,4 +10,6 @@ public interface StudentService {
     List<UserInfo> getEnabledStudents();
     UserInfo getStudent(Long id);
     void disableStudent(Long id);
+
+    Integer getCountEnabledStudents();
 }

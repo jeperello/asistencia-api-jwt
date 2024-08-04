@@ -80,7 +80,13 @@ class AttendanceServiceImpl implements AttendanceService {
             attendance.setJustification(justification);
             repository.save(attendance);
         }
+    }
 
+    @Override
+    public void createAttendanceGroup(List<AttendanceDto> attendanceList) {
+        for(AttendanceDto attendanceDto :attendanceList) {
+            this.create(attendanceDto);
+        }
     }
 
 }
