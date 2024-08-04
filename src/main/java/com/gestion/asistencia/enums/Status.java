@@ -1,6 +1,8 @@
 package com.gestion.asistencia.enums;
 
 public enum Status {
+	PRESENT,
 	LATE,
-	EXCUSED
+	EXCUSED,
+	NOT_EXCUSED
 }

@@ -3,13 +3,18 @@ package com.gestion.asistencia.serviceImpl;
 import com.gestion.asistencia.dto.AttendanceDto;
 import com.gestion.asistencia.entity.Attendance;
 import com.gestion.asistencia.entity.UserInfo;
+import com.gestion.asistencia.enums.Justification;
+import com.gestion.asistencia.enums.Status;
+import com.gestion.asistencia.exception.AlreadyExistException;
 import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.repository.AttendanceRepository;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.AttendanceService;
+import com.gestion.asistencia.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,18 +25,28 @@ class AttendanceServiceImpl implements AttendanceService {
     @Autowired
     UserRepository userRepository;
 
+    @Autowired
+    StudentService studentService;
+
     @Override
     public List<Attendance> getAll() {
         return repository.findAll();
     }
 
+    //TODO If exist attendance for this student in this day I want to update this one.
+    // Se intento esto, pero recargo de logica el crear, decido crear un update y un control para el create
+    // asi repartir las responsabilidades correspondientes
     @Override
     public Attendance create(AttendanceDto attendanceDto) {
         Long studentId = attendanceDto.getStudent_dni();
+        LocalDate date = attendanceDto.getDate();
         Optional<UserInfo> userExist = Optional.ofNullable(userRepository.findById(studentId)
                 .orElseThrow(() -> new NotFoundException(studentId, "Student")));
         UserInfo student = userExist.get();
-        //TODO If exist attendance for this student in this day I want to update this one.
+        Optional<Attendance> attendanceOpt = repository.findByStudentDniAndDate(studentId, date);
+        if(attendanceOpt.isPresent()) {
+            throw new AlreadyExistException("Attendance for date " + date + " & student dni", studentId.toString());
+        }
         Attendance attendance = attendanceDto.toEntity();
         attendance.setStudent(student);
         return repository.save(attendance);
@@ -40,6 +55,32 @@ class AttendanceServiceImpl implements AttendanceService {
     @Override
     public List<Attendance> getAllAttendancesByStudentId(Long dni) {
         return repository.findByStudentDni(dni);
+    }
+
+    @Override
+    public Attendance update(AttendanceDto attendanceDto) {
+        Long studentId = attendanceDto.getStudent_dni();
+        LocalDate date = attendanceDto.getDate();
+        Optional<Attendance> attendanceOpt = Optional.ofNullable(repository.findByStudentDniAndDate(studentId, date)
+                .orElseThrow(() -> new NotFoundException(studentId, "Attendance for date " + date + " & student dni")));
+        Attendance attendance = attendanceOpt.get();
+        attendance.setStatus(attendanceDto.getStatus());
+        attendance.setJustification(attendanceDto.getJustification());
+        return repository.save(attendance);
+    }
+
+    @Override
+    public void justifyGroupAttendance(Justification justification) {
+        List<UserInfo> students = studentService.getEnabledStudents();
+        LocalDate today = LocalDate.now();
+        for(UserInfo student :students) {
+            Attendance attendance = new Attendance();
+            attendance.setStudent(student);
+            attendance.setStatus(Status.EXCUSED);
+            attendance.setJustification(justification);
+            repository.save(attendance);
+        }
+
     }
 
 }

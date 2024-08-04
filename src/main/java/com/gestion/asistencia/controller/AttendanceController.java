@@ -2,6 +2,7 @@ package com.gestion.asistencia.controller;
 
 import com.gestion.asistencia.dto.AttendanceDto;
 import com.gestion.asistencia.entity.Attendance;
+import com.gestion.asistencia.enums.Justification;
 import com.gestion.asistencia.service.AttendanceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -45,6 +47,19 @@ class AttendanceController {
     @Parameters({@Parameter(name = "dni", description = "Student dni", required = true)})
     public ResponseEntity<?> getAttendanceByStudentId(@PathVariable Long dni) {
         return ResponseEntity.ok(service.getAllAttendancesByStudentId(dni));
+    }
+
+    @PutMapping()
+    ResponseEntity<AttendanceDto> update(@RequestBody AttendanceDto attendance) {
+        service.update(attendance);
+        return new ResponseEntity<>(attendance, HttpStatus.OK);
+    }
+
+    //justify group attendance
+    @PostMapping("/justifyGroup")
+    ResponseEntity<String> justifyGroupAttendance(@RequestBody Justification justification) {
+        service.justifyGroupAttendance(justification);
+        return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
     }
 
 }
