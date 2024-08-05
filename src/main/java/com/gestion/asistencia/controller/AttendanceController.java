@@ -58,6 +58,7 @@ class AttendanceController {
         return new ResponseEntity<>(attendance, HttpStatus.OK);
     }
 
+    // TODO podria agregar date optional tambien aca
     //justify group attendance
     @PostMapping("/enabled/justifyAll")
     @Operation(summary = "Justify all Attendances to enabled students", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
@@ -101,7 +102,6 @@ class AttendanceController {
         service.deleteByStudentIdAndDate(dni, date);
         return new ResponseEntity<>("The attendance was succefully deleted.", HttpStatus.OK);
     }
-
 
     @PostMapping("/enabled/allPresent/date/{date}")
     @Operation(summary = "Create Attendances to enabled students as all present")
