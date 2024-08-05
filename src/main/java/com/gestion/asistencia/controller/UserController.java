@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
+// TODO este controller solo deberia tener acceso el admin de la api
 @RestController
 @RequestMapping("/user")
 class UserController {

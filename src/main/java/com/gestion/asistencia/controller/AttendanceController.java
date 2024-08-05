@@ -32,7 +32,7 @@ class AttendanceController {
     AttendanceService service;
 
     @GetMapping()
-    ResponseEntity<List<Attendance>> all() {
+    ResponseEntity<List<AttendanceDto>> all() {
         return new ResponseEntity<>(service.getAll(), HttpStatus.OK);
     }
 

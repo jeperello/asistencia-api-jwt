@@ -7,9 +7,9 @@ import com.gestion.asistencia.enums.Justification;
 import java.util.List;
 
 public interface AttendanceService {
-    List<Attendance> getAll();
+    List<AttendanceDto> getAll();
     Attendance create(AttendanceDto attendance);
-    List<Attendance> getAllAttendancesByStudentId(Long dni);
+    List<AttendanceDto> getAllAttendancesByStudentId(Long dni);
     Attendance update(AttendanceDto attendance);
     void justifyGroupAttendance(Justification justification, Boolean checkRain);
     void createAttendanceGroup(List<AttendanceDto> attendanceList);

@@ -25,16 +25,14 @@ class AttendanceServiceImpl implements AttendanceService {
     AttendanceRepository repository;
     @Autowired
     UserRepository userRepository;
-
     @Autowired
     StudentService studentService;
-
     @Autowired
     WeatherApiProvider serviceWeatherProvider;
 
     @Override
-    public List<Attendance> getAll() {
-        return repository.findAll();
+    public List<AttendanceDto> getAll() {
+        return repository.findAll().stream().map(Attendance::toDTO).toList();
     }
 
     //TODO If exist attendance for this student in this day I want to update this one.
@@ -57,8 +55,8 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public List<Attendance> getAllAttendancesByStudentId(Long dni) {
-        return repository.findByStudentDni(dni);
+    public List<AttendanceDto> getAllAttendancesByStudentId(Long dni) {
+        return repository.findByStudentDni(dni).stream().map(Attendance::toDTO).toList();
     }
 
     @Override
@@ -85,6 +83,7 @@ class AttendanceServiceImpl implements AttendanceService {
             attendance.setStudent(student);
             attendance.setStatus(Status.EXCUSED);
             attendance.setJustification(justification);
+            attendance.setDate(today);
             repository.save(attendance);
         }
     }

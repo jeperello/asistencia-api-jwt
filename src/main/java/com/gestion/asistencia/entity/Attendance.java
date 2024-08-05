@@ -1,5 +1,6 @@
 package com.gestion.asistencia.entity;
 
+import com.gestion.asistencia.dto.AttendanceDto;
 import com.gestion.asistencia.enums.Justification;
 import com.gestion.asistencia.enums.Status;
 import jakarta.persistence.Entity;
@@ -47,5 +48,10 @@ public class Attendance {
     public void setJustification(Justification justification) {
         this.justification = justification;
     }
+
+    public AttendanceDto toDTO() {
+        return new AttendanceDto(student.getDni(), status, date, justification);
+    }
+
 
 }
