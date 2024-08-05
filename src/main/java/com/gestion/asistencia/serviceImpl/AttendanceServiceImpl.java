@@ -6,6 +6,7 @@ import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.enums.Justification;
 import com.gestion.asistencia.enums.Status;
 import com.gestion.asistencia.exception.AlreadyExistException;
+import com.gestion.asistencia.exception.EnumNotFoundException;
 import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.provider.WeatherApiProvider;
 import com.gestion.asistencia.repository.AttendanceRepository;
@@ -14,8 +15,10 @@ import com.gestion.asistencia.service.AttendanceService;
 import com.gestion.asistencia.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -72,20 +75,30 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public void justifyGroupAttendance(Justification justification, Boolean checkRain) {
+    public void justifyGroupAttendance(String justification, Boolean checkRain) {
+        Justification justificationEnum = validateJustification(justification);
         List<UserInfo> students = studentService.getEnabledStudents();
         if (checkRain && serviceWeatherProvider.isRaining()){
-            justification = Justification.RAIN;
+            justificationEnum = Justification.RAIN;
         }
         LocalDate today = LocalDate.now();
         for(UserInfo student :students) {
             Attendance attendance = new Attendance();
             attendance.setStudent(student);
             attendance.setStatus(Status.EXCUSED);
-            attendance.setJustification(justification);
+            attendance.setJustification(justificationEnum);
             attendance.setDate(today);
             repository.save(attendance);
         }
+    }
+
+    private static Justification validateJustification(String justification) {
+        try {
+            return Justification.valueOf(justification);
+        }catch (Exception e){
+            throw new EnumNotFoundException("Please chose an exist justification: " + Arrays.toString(Justification.values()));
+        }
+
     }
 
     @Override
@@ -93,6 +106,11 @@ class AttendanceServiceImpl implements AttendanceService {
         for(AttendanceDto attendanceDto :attendanceList) {
             this.create(attendanceDto);
         }
+    }
+
+    @Override
+    public List<AttendanceDto> getAttendancesByDate(LocalDate date) {
+        return repository.findByDate(date).stream().map(Attendance::toDTO).toList();
     }
 
 }

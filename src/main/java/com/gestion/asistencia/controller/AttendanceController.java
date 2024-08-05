@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -57,7 +58,7 @@ class AttendanceController {
 
     //justify group attendance
     @PostMapping("/justifyGroup")
-    ResponseEntity<String> justifyGroupAttendance(@RequestBody Justification justification,
+    ResponseEntity<String> justifyGroupAttendance(@RequestBody String justification,
                                                   @RequestParam(value = "checkRain") Boolean checkRain) {
         service.justifyGroupAttendance(justification, checkRain);
         return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
@@ -68,6 +69,13 @@ class AttendanceController {
     ResponseEntity<String> attendanceGroup(@RequestBody List<AttendanceDto> attendanceList) {
         service.createAttendanceGroup(attendanceList);
         return new ResponseEntity<>("Attendance Group created.", HttpStatus.CREATED);
+    }
+
+    @GetMapping("/date/{date}")
+    @Operation(summary = "Get Attendance by Date", description = "Get All of the Attendances")
+    @Parameters({@Parameter(name = "date", description = "Date", required = true)})
+    public ResponseEntity<?> getAttendanceByDate(@PathVariable LocalDate date) {
+        return new ResponseEntity<>(service.getAttendancesByDate(date), HttpStatus.OK);
     }
 
 }

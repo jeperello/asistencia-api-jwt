@@ -1,6 +1,7 @@
 package com.gestion.asistencia.advice;
 
 import com.gestion.asistencia.exception.AlreadyExistException;
+import com.gestion.asistencia.exception.EnumNotFoundException;
 import com.gestion.asistencia.exception.NotFoundException;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -13,7 +14,6 @@ import org.springframework.web.client.HttpClientErrorException;
 @RestControllerAdvice
 class AdviceHandler {
     @ExceptionHandler(NotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     ResponseEntity NotFoundHandler(NotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
@@ -21,7 +21,6 @@ class AdviceHandler {
     }
 
     @ExceptionHandler(AlreadyExistException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
     ResponseEntity AlreadyExistHandler(AlreadyExistException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
@@ -36,7 +35,12 @@ class AdviceHandler {
                 .body(ex.getMessage());
     }
 
-
+    @ExceptionHandler(EnumNotFoundException.class)
+    ResponseEntity EnumNotFoundException(EnumNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
 
 
 }
