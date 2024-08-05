@@ -23,6 +23,7 @@ class AttendanceReportServiceImpl implements AttendanceReportService {
     public AttendanceReport create() {
         AttendanceReport report = new AttendanceReport();
         // TODO, deberia controlar que NO exista reporte para la fecha
+        // de existir actualiza?
         // TODO controlar que hayan asistencias para ese dia
         LocalDate today = LocalDate.now();
         report.setDate(today);

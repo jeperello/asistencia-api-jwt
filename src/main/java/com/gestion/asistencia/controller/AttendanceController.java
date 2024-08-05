@@ -1,16 +1,13 @@
 package com.gestion.asistencia.controller;
 
 import com.gestion.asistencia.dto.AttendanceDto;
-import com.gestion.asistencia.entity.Attendance;
-import com.gestion.asistencia.enums.Justification;
+import com.gestion.asistencia.enums.Status;
 import com.gestion.asistencia.service.AttendanceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,6 +55,10 @@ class AttendanceController {
 
     //justify group attendance
     @PostMapping("/justifyGroup")
+    @Operation(summary = "justify Attendance to enabled students", description = "Send some justification value like: \tRAIN,\n" +
+            "SICK," +
+            "PAPERWORK," +
+            "DOCTOR")
     ResponseEntity<String> justifyGroupAttendance(@RequestBody String justification,
                                                   @RequestParam(value = "checkRain") Boolean checkRain) {
         service.justifyGroupAttendance(justification, checkRain);
@@ -65,10 +66,11 @@ class AttendanceController {
     }
 
     //justify group attendance
-    @PostMapping("/attendanceGroup")
+    @PostMapping("/attendanceList")
+    @Operation(summary = "Create Attendance by List", description = "Send a list of the Attendances")
     ResponseEntity<String> attendanceGroup(@RequestBody List<AttendanceDto> attendanceList) {
         service.createAttendanceGroup(attendanceList);
-        return new ResponseEntity<>("Attendance Group created.", HttpStatus.CREATED);
+        return new ResponseEntity<>("Attendances created.", HttpStatus.CREATED);
     }
 
     @GetMapping("/date/{date}")
@@ -76,6 +78,13 @@ class AttendanceController {
     @Parameters({@Parameter(name = "date", description = "Date", required = true)})
     public ResponseEntity<?> getAttendanceByDate(@PathVariable LocalDate date) {
         return new ResponseEntity<>(service.getAttendancesByDate(date), HttpStatus.OK);
+    }
+
+    @GetMapping("/status/{status}/date/{date}")
+    @Operation(summary = "Get the total count of attendance by Status and Date", description = "Get All of the Attendances count")
+    @Parameters({@Parameter(name = "status", description = "Status", required = true), @Parameter(name = "date", description = "Date", required = true)})
+    public ResponseEntity<?> getAttendanceByStatusAndDate(@PathVariable Status status, @RequestParam LocalDate date) {
+        return ResponseEntity.ok(service.countStudentsByStatusAndDate(status,  date));
     }
 
 }

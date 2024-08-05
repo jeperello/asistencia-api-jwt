@@ -2,6 +2,7 @@ package com.gestion.asistencia.service;
 
 import com.gestion.asistencia.dto.AttendanceDto;
 import com.gestion.asistencia.entity.Attendance;
+import com.gestion.asistencia.enums.Status;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -14,4 +15,5 @@ public interface AttendanceService {
     void justifyGroupAttendance(String justification, Boolean checkRain);
     void createAttendanceGroup(List<AttendanceDto> attendanceList);
     List<AttendanceDto> getAttendancesByDate(LocalDate date);
+    Integer countStudentsByStatusAndDate(Status status, LocalDate date);
 }

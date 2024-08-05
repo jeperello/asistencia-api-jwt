@@ -98,7 +98,6 @@ class AttendanceServiceImpl implements AttendanceService {
         }catch (Exception e){
             throw new EnumNotFoundException("Please chose an exist justification: " + Arrays.toString(Justification.values()));
         }
-
     }
 
     @Override
@@ -111,6 +110,11 @@ class AttendanceServiceImpl implements AttendanceService {
     @Override
     public List<AttendanceDto> getAttendancesByDate(LocalDate date) {
         return repository.findByDate(date).stream().map(Attendance::toDTO).toList();
+    }
+
+    @Override
+    public Integer countStudentsByStatusAndDate(Status status, LocalDate date) {
+        return repository.findByDateAndStatus(date, status).size();
     }
 
 }
