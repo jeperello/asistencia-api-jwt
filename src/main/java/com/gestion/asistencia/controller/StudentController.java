@@ -3,6 +3,7 @@ package com.gestion.asistencia.controller;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.service.StudentService;
 import com.gestion.asistencia.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,37 +29,43 @@ class StudentController {
     UserService userService;
 
     @GetMapping()
+    @Operation(summary = "Get all students")
     ResponseEntity<List<UserInfo>> getAll() {
         return new ResponseEntity<>(studentService.getAllStudents(), HttpStatus.OK);
     }
 
     // Este metodo sera uno de los utilizados para las asistencias
+    @Operation(summary = "Get enabled students")
     @GetMapping("/enabled")
     ResponseEntity<List<UserInfo>> getEnabled() {
         return new ResponseEntity<>(studentService.getEnabledStudents(), HttpStatus.OK);
     }
 
     // 3 Crear user con role student
+    @Operation(summary = "Create new student")
     @PostMapping()
     ResponseEntity<UserInfo> create(@RequestBody UserInfo newUser) {
         return new ResponseEntity<>(studentService.createStudent(newUser), HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    ResponseEntity<UserInfo> getStudent(@PathVariable Long id) {
-        return new ResponseEntity<>(studentService.getStudent(id), HttpStatus.OK);
+    @Operation(summary = "Get student by dni")
+    @GetMapping("/{dni}")
+    ResponseEntity<UserInfo> getStudent(@PathVariable Long dni) {
+        return new ResponseEntity<>(studentService.getStudent(dni), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
-    ResponseEntity<UserInfo> updateStudent(@RequestBody UserInfo user, @PathVariable Long id) {
-        userService.updateUser(user, id);
+    @Operation(summary = "Update student by dni")
+    @PutMapping("/{dni}")
+    ResponseEntity<UserInfo> updateStudent(@RequestBody UserInfo user, @PathVariable Long dni) {
+        userService.updateUser(user, dni);
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
     //Deshabilitar student
-    @PutMapping("disable/{id}")
-    ResponseEntity disableStudent(@PathVariable Long id) {
-        studentService.disableStudent(id);
-        return new ResponseEntity<>("Student "+id+" was Disabled", HttpStatus.OK);
+    @Operation(summary = "Disabled student by dni")
+    @PutMapping("disable/{dni}")
+    ResponseEntity disableStudent(@PathVariable Long dni) {
+        studentService.disableStudent(dni);
+        return new ResponseEntity<>("Student "+dni+" was Disabled", HttpStatus.OK);
     }
 }

@@ -1,6 +1,7 @@
 package com.gestion.asistencia.controller;
 
 import com.gestion.asistencia.dto.AttendanceDto;
+import com.gestion.asistencia.dto.AttendanceUpdateDto;
 import com.gestion.asistencia.enums.Status;
 import com.gestion.asistencia.service.AttendanceService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,7 +53,7 @@ class AttendanceController {
 
     @PutMapping()
     @Operation(summary = "Update a single Attendance", description = "Update a single Attendance by student dni and date")
-    ResponseEntity<AttendanceDto> update(@RequestBody AttendanceDto attendance) {
+    ResponseEntity<AttendanceUpdateDto> update(@RequestBody AttendanceUpdateDto attendance) {
         service.update(attendance);
         return new ResponseEntity<>(attendance, HttpStatus.OK);
     }
@@ -65,7 +67,7 @@ class AttendanceController {
     }
 
     @PostMapping("/enabled/justifyAll/CheckRain")
-    @Operation(summary = "justify all Attendances to enabled students if the weather api return rain", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
+    @Operation(summary = "Justify all Attendances to enabled students if the weather api return rain")
     ResponseEntity<String> justifyCheckRain() {
         service.checkRainToJustifyGroup();
         return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
@@ -92,4 +94,20 @@ class AttendanceController {
         return ResponseEntity.ok(service.countStudentsByStatusAndDate(status,  date));
     }
 
+    @DeleteMapping("/student/{dni}/date/{date}")
+    @Operation(summary = "Delete a single Attendance", description = "Delete a single Attendance by student dni and date")
+    @Parameters({@Parameter(name = "dni", description = "Student dni", required = true), @Parameter(name = "date", description = "Date", required = true)})
+    public ResponseEntity<?> delete(@PathVariable Long dni, @RequestParam LocalDate date) {
+        service.deleteByStudentIdAndDate(dni, date);
+        return new ResponseEntity<>("The attendance was succefully deleted.", HttpStatus.OK);
+    }
+
+
+    @PostMapping("/enabled/allPresent/date/{date}")
+    @Operation(summary = "Create Attendances to enabled students as all present")
+    ResponseEntity<String> allPresentAttendance(@RequestParam LocalDate date) {
+        service.createAllPresentAttendance(date);
+        return new ResponseEntity<>("Attendance " +
+                "all students were saved as present.", HttpStatus.CREATED);
+    }
 }

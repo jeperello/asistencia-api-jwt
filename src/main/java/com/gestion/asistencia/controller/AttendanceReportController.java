@@ -31,10 +31,14 @@ class AttendanceReportController {
     AttendanceReportService reportService;
 
     //TODO Crear reporte sera por dia, si no se especifica fecha se hara al dia de hoy
+    @Operation(summary = "Create Attendance report")
     @PostMapping()
     ResponseEntity<AttendanceReport> create() {
         return new ResponseEntity<>(reportService.create(), HttpStatus.CREATED);
     }
+
+    // TODO ver reportepor dia
+
 
 
     // TODO hacer el actualizar reporte, por si se desea cambiar alguna falta de algun dia, se deberia poder actualizar

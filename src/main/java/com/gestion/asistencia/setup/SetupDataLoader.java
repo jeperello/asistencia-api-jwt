@@ -41,6 +41,7 @@ public class SetupDataLoader implements
         createAdmin();
         createStudent();
         createStudent2();
+        createStudent3();
         alreadySetup = true;
     }
 
@@ -83,6 +84,22 @@ public class SetupDataLoader implements
         user.setDni(43333333L);
         user.setFirstName("Faustino");
         user.setLastName("Sarmiento");
+        // TODO revisar error Encoder
+        //user.setPassword(passwordEncoder.encode("test"));
+        user.setNationality("argentino");
+        user.setPassword("test");
+        user.setEmail("student@test.com");
+        user.setRole(studentRole);
+        userRepository.save(user);
+    }
+
+    private void createStudent3() {
+        Role studentRole = roleRepository.findByName(sRole);
+
+        UserInfo user = new UserInfo();
+        user.setDni(31595945L);
+        user.setFirstName("Jorge");
+        user.setLastName("Perello");
         // TODO revisar error Encoder
         //user.setPassword(passwordEncoder.encode("test"));
         user.setNationality("argentino");

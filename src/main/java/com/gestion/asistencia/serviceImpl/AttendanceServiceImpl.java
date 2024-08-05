@@ -1,6 +1,7 @@
 package com.gestion.asistencia.serviceImpl;
 
 import com.gestion.asistencia.dto.AttendanceDto;
+import com.gestion.asistencia.dto.AttendanceUpdateDto;
 import com.gestion.asistencia.entity.Attendance;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.enums.Justification;
@@ -62,14 +63,14 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public Attendance update(AttendanceDto attendanceDto) {
+    public Attendance update(AttendanceUpdateDto attendanceDto) {
         Long studentId = attendanceDto.getStudent_dni();
         LocalDate date = attendanceDto.getDate();
-        Optional<Attendance> attendanceOpt = Optional.ofNullable(repository.findByStudentDniAndDate(studentId, date)
-                .orElseThrow(() -> new NotFoundException(studentId, "Attendance for date " + date + " & student dni")));
+        Optional<Attendance> attendanceOpt = existAttendaceValidation(studentId, date);
         Attendance attendance = attendanceOpt.get();
-        attendance.setStatus(attendanceDto.getStatus());
-        attendance.setJustification(attendanceDto.getJustification());
+        // TODO Creo que deberia ser obligatorio el dato justificacion frente al estado EXCUSED
+        attendance.setStatus(validStatus(attendanceDto.getStatus()));
+        attendance.setJustification(validJustification(attendanceDto.getJustification()));
         return repository.save(attendance);
     }
 
@@ -80,27 +81,28 @@ class AttendanceServiceImpl implements AttendanceService {
     @Override
     public void justifyEnableGroupAttendances(String justification) {
         LocalDate today = LocalDate.now();
-        Justification justificationEnum = validateJustification(justification);
-        if (repository.findByDate(today).size() > 0){
-            // TODO DELETE ALL
-            throw new AlreadyExistException("Attendance for date", today.toString());
-        }
-        List<UserInfo> students = studentService.getEnabledStudents();
-        for(UserInfo student :students) {
-            Attendance attendance = new Attendance();
-            attendance.setStudent(student);
-            attendance.setStatus(Status.EXCUSED);
-            attendance.setJustification(justificationEnum);
-            attendance.setDate(today);
-            repository.save(attendance);
+        Justification justificationEnum = validJustification(justification);
+        existAnyAttendance(today);
+        saveAttendaceEnabledStudent(today, justificationEnum, Status.EXCUSED);
+    }
+
+    private static Justification validJustification(String justification) {
+        try {
+            if (justification.isEmpty()){
+                return null;
+            }else {
+                return Justification.valueOf(justification.replaceAll("\"", ""));
+            }
+        }catch (Exception e){
+            throw new EnumNotFoundException("Please chose an exist justification: " + Arrays.toString(Justification.values()));
         }
     }
 
-    private static Justification validateJustification(String justification) {
+    private static Status validStatus(String statusS) {
         try {
-            return Justification.valueOf(justification.replaceAll("\"", ""));
+            return Status.valueOf(statusS.replaceAll("\"", ""));
         }catch (Exception e){
-            throw new EnumNotFoundException("Please chose an exist justification: " + Arrays.toString(Justification.values()));
+            throw new EnumNotFoundException("Please chose an exist Status: " + Arrays.toString(Status.values()));
         }
     }
 
@@ -126,23 +128,48 @@ class AttendanceServiceImpl implements AttendanceService {
         if (serviceWeatherProvider.isRaining()) {
             LocalDate today = LocalDate.now();
             Justification justificationEnum = Justification.RAIN;
-            if (repository.findByDate(today).size() > 0) {
-                // TODO DELETE ALL
-                throw new AlreadyExistException("Attendance for date", today.toString());
-            }
-            List<UserInfo> students = studentService.getEnabledStudents();
-            for (UserInfo student : students) {
-                Attendance attendance = new Attendance();
-                attendance.setStudent(student);
-                attendance.setStatus(Status.EXCUSED);
-                attendance.setJustification(justificationEnum);
-                attendance.setDate(today);
-                repository.save(attendance);
-            }
+            existAnyAttendance(today);
+            saveAttendaceEnabledStudent(today, justificationEnum, Status.EXCUSED);
         }
         else {
             throw new NotFoundException("The weather API NOT found rain for today");
         }
+    }
+
+    private void existAnyAttendance(LocalDate today) {
+        if (repository.findByDate(today).size() > 0) {
+            // TODO DELETE ALL ???¡ podria ser una posibilidad
+            throw new AlreadyExistException("Attendance for date", today.toString());
+        }
+    }
+
+    private void saveAttendaceEnabledStudent(LocalDate today, Justification justificationEnum, Status status) {
+        List<UserInfo> students = studentService.getEnabledStudents();
+        for (UserInfo student : students) {
+            Attendance attendance = new Attendance();
+            attendance.setStudent(student);
+            attendance.setStatus(status);
+            attendance.setJustification(justificationEnum);
+            attendance.setDate(today);
+            repository.save(attendance);
+        }
+    }
+
+    @Override
+    public void deleteByStudentIdAndDate(Long dni, LocalDate date) {
+        existAttendaceValidation(dni, date);
+        repository.deleteByStudentDniAndDate(dni, date);
+    }
+
+    @Override
+    public void createAllPresentAttendance(LocalDate date) {
+        existAnyAttendance(date);
+        saveAttendaceEnabledStudent(date, null, Status.PRESENT);
+    }
+
+    private Optional<Attendance> existAttendaceValidation(Long dni, LocalDate date) {
+        return Optional.ofNullable(repository.findByStudentDniAndDate(dni, date)
+                .orElseThrow(() -> new NotFoundException(dni, "Attendance for date " + date + " & student dni")));
     }
 
 }
