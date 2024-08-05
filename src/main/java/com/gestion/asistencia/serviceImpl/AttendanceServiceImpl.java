@@ -74,19 +74,18 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     // Controlo que no haya creada ningun registro de asistencia para este dia para no duplicar.
-    // Tambien se podria borrar las del dia y crear las nuevas.
+    // Tambien se podria borrar las del dia y crear las nuevas. - Esta opcion me gusta mas. prosigo con esto.
     // o actualizar las existentes. Esto deberia ser a pedido del cliente.
+    // Habia agregado el check rain para chequear la weather api. pero se cargo de logica, decido hacer otro metodo.
     @Override
-    public void justifyEnableGroupAttendances(String justification, Boolean checkRain) {
+    public void justifyEnableGroupAttendances(String justification) {
         LocalDate today = LocalDate.now();
         Justification justificationEnum = validateJustification(justification);
         if (repository.findByDate(today).size() > 0){
+            // TODO DELETE ALL
             throw new AlreadyExistException("Attendance for date", today.toString());
         }
         List<UserInfo> students = studentService.getEnabledStudents();
-        if (checkRain && serviceWeatherProvider.isRaining()){
-            justificationEnum = Justification.RAIN;
-        }
         for(UserInfo student :students) {
             Attendance attendance = new Attendance();
             attendance.setStudent(student);
@@ -120,6 +119,30 @@ class AttendanceServiceImpl implements AttendanceService {
     @Override
     public Integer countStudentsByStatusAndDate(Status status, LocalDate date) {
         return repository.findByDateAndStatus(date, status).size();
+    }
+
+    @Override
+    public void checkRainToJustifyGroup() {
+        if (serviceWeatherProvider.isRaining()) {
+            LocalDate today = LocalDate.now();
+            Justification justificationEnum = Justification.RAIN;
+            if (repository.findByDate(today).size() > 0) {
+                // TODO DELETE ALL
+                throw new AlreadyExistException("Attendance for date", today.toString());
+            }
+            List<UserInfo> students = studentService.getEnabledStudents();
+            for (UserInfo student : students) {
+                Attendance attendance = new Attendance();
+                attendance.setStudent(student);
+                attendance.setStatus(Status.EXCUSED);
+                attendance.setJustification(justificationEnum);
+                attendance.setDate(today);
+                repository.save(attendance);
+            }
+        }
+        else {
+            throw new NotFoundException("The weather API NOT found rain for today");
+        }
     }
 
 }

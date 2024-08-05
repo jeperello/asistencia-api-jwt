@@ -58,14 +58,19 @@ class AttendanceController {
 
     //justify group attendance
     @PostMapping("/enabled/justifyAll")
-    @Operation(summary = "justify all Attendances to enabled students", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
-    ResponseEntity<String> justifyGroupAttendance(@RequestBody String justification,
-                                                  @RequestParam(value = "checkWeatherApi") Boolean checkRain) {
-        service.justifyEnableGroupAttendances(justification, checkRain);
+    @Operation(summary = "Justify all Attendances to enabled students", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
+    ResponseEntity<String> justifyGroupAttendance(@RequestBody String justification) {
+        service.justifyEnableGroupAttendances(justification);
         return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
     }
 
-    //justify group attendance
+    @PostMapping("/enabled/justifyAll/CheckRain")
+    @Operation(summary = "justify all Attendances to enabled students if the weather api return rain", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
+    ResponseEntity<String> justifyCheckRain() {
+        service.checkRainToJustifyGroup();
+        return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
+    }
+
     @PostMapping("/attendanceList")
     @Operation(summary = "Create Attendance by List", description = "Send a list of the Attendances")
     ResponseEntity<String> attendanceGroup(@RequestBody List<AttendanceDto> attendanceList) {
