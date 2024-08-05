@@ -57,8 +57,9 @@ class AttendanceController {
 
     //justify group attendance
     @PostMapping("/justifyGroup")
-    ResponseEntity<String> justifyGroupAttendance(@RequestBody Justification justification) {
-        service.justifyGroupAttendance(justification);
+    ResponseEntity<String> justifyGroupAttendance(@RequestBody Justification justification,
+                                                  @RequestParam(value = "checkRain") Boolean checkRain) {
+        service.justifyGroupAttendance(justification, checkRain);
         return new ResponseEntity<>("justify Group Attendance added.", HttpStatus.CREATED);
     }
 

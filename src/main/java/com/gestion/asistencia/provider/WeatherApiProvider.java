@@ -19,6 +19,7 @@ public class WeatherApiProvider {
     protected RestTemplate restTemplate;
 	
 	public WeatherDto getWeather(){
+		// TODO chequear cantidades de reintentos
 		WeatherResponseDto res =  restTemplate.getForObject("https://api.openweathermap.org/data/2.5/weather?lat="
 				+apiLat+"&lon="+apiLon+"&APPID="+apiKeyUrl, WeatherResponseDto.class);
 		return res.getWeather().get(0);

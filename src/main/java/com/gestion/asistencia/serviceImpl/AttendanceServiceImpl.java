@@ -7,6 +7,7 @@ import com.gestion.asistencia.enums.Justification;
 import com.gestion.asistencia.enums.Status;
 import com.gestion.asistencia.exception.AlreadyExistException;
 import com.gestion.asistencia.exception.NotFoundException;
+import com.gestion.asistencia.provider.WeatherApiProvider;
 import com.gestion.asistencia.repository.AttendanceRepository;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.AttendanceService;
@@ -27,6 +28,9 @@ class AttendanceServiceImpl implements AttendanceService {
 
     @Autowired
     StudentService studentService;
+
+    @Autowired
+    WeatherApiProvider serviceWeatherProvider;
 
     @Override
     public List<Attendance> getAll() {
@@ -70,8 +74,11 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public void justifyGroupAttendance(Justification justification) {
+    public void justifyGroupAttendance(Justification justification, Boolean checkRain) {
         List<UserInfo> students = studentService.getEnabledStudents();
+        if (checkRain && serviceWeatherProvider.isRaining()){
+            justification = Justification.RAIN;
+        }
         LocalDate today = LocalDate.now();
         for(UserInfo student :students) {
             Attendance attendance = new Attendance();

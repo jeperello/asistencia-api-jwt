@@ -11,6 +11,6 @@ public interface AttendanceService {
     Attendance create(AttendanceDto attendance);
     List<Attendance> getAllAttendancesByStudentId(Long dni);
     Attendance update(AttendanceDto attendance);
-    void justifyGroupAttendance(Justification justification);
+    void justifyGroupAttendance(Justification justification, Boolean checkRain);
     void createAttendanceGroup(List<AttendanceDto> attendanceList);
 }
