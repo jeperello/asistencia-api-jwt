@@ -12,7 +12,7 @@ public interface AttendanceService {
     Attendance create(AttendanceDto attendance);
     List<AttendanceDto> getAllAttendancesByStudentId(Long dni);
     Attendance update(AttendanceDto attendance);
-    void justifyGroupAttendance(String justification, Boolean checkRain);
+    void justifyEnableGroupAttendances(String justification, Boolean checkRain);
     void createAttendanceGroup(List<AttendanceDto> attendanceList);
     List<AttendanceDto> getAttendancesByDate(LocalDate date);
     Integer countStudentsByStatusAndDate(Status status, LocalDate date);

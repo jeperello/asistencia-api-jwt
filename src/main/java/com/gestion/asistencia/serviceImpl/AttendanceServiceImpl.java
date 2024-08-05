@@ -15,7 +15,6 @@ import com.gestion.asistencia.service.AttendanceService;
 import com.gestion.asistencia.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -74,14 +73,20 @@ class AttendanceServiceImpl implements AttendanceService {
         return repository.save(attendance);
     }
 
+    // Controlo que no haya creada ningun registro de asistencia para este dia para no duplicar.
+    // Tambien se podria borrar las del dia y crear las nuevas.
+    // o actualizar las existentes. Esto deberia ser a pedido del cliente.
     @Override
-    public void justifyGroupAttendance(String justification, Boolean checkRain) {
+    public void justifyEnableGroupAttendances(String justification, Boolean checkRain) {
+        LocalDate today = LocalDate.now();
         Justification justificationEnum = validateJustification(justification);
+        if (repository.findByDate(today).size() > 0){
+            throw new AlreadyExistException("Attendance for date", today.toString());
+        }
         List<UserInfo> students = studentService.getEnabledStudents();
         if (checkRain && serviceWeatherProvider.isRaining()){
             justificationEnum = Justification.RAIN;
         }
-        LocalDate today = LocalDate.now();
         for(UserInfo student :students) {
             Attendance attendance = new Attendance();
             attendance.setStudent(student);
@@ -94,7 +99,7 @@ class AttendanceServiceImpl implements AttendanceService {
 
     private static Justification validateJustification(String justification) {
         try {
-            return Justification.valueOf(justification);
+            return Justification.valueOf(justification.replaceAll("\"", ""));
         }catch (Exception e){
             throw new EnumNotFoundException("Please chose an exist justification: " + Arrays.toString(Justification.values()));
         }
