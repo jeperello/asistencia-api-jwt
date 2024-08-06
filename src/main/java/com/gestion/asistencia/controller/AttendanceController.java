@@ -27,20 +27,19 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/attendance")
+@PreAuthorize("hasAnyRole('PRECEPTOR','ADMIN', 'TEACHER')")
 @Tag(name = "Attendance", description = "Attendance API")
 class AttendanceController {
     @Autowired
     AttendanceService service;
 
     @GetMapping()
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Get all Attendances created")
     ResponseEntity<List<AttendanceDto>> all() {
         return new ResponseEntity<>(service.getAll(), HttpStatus.OK);
     }
 
     @PostMapping()
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Create a single Attendance")
     ResponseEntity<AttendanceDto> create(@RequestBody AttendanceDto attendance) {
         service.create(attendance);
@@ -55,7 +54,6 @@ class AttendanceController {
     }
 
     @PutMapping()
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Update a single Attendance", description = "Update a single Attendance by student dni and date")
     ResponseEntity<AttendanceUpdateDto> update(@RequestBody AttendanceUpdateDto attendance) {
         service.update(attendance);
@@ -65,7 +63,6 @@ class AttendanceController {
     // TODO podria agregar date optional tambien aca
     //justify group attendance
     @PostMapping("/enabled/justifyAll")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Justify all Attendances to enabled students", description = "Send some justification value like: RAIN, SICK, PAPERWORK, DOCTOR")
     ResponseEntity<String> justifyGroupAttendance(@RequestBody String justification) {
         service.justifyEnableGroupAttendances(justification);
@@ -73,7 +70,6 @@ class AttendanceController {
     }
 
     @PostMapping("/enabled/justifyAll/CheckRain")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Justify all Attendances to enabled students if the weather api return rain")
     ResponseEntity<String> justifyCheckRain() {
         service.checkRainToJustifyGroup();
@@ -81,7 +77,6 @@ class AttendanceController {
     }
 
     @PostMapping("/attendanceList")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Create Attendance by List", description = "Send a list of the Attendances")
     ResponseEntity<String> attendanceGroup(@RequestBody List<AttendanceDto> attendanceList) {
         service.createAttendanceGroup(attendanceList);
@@ -89,7 +84,6 @@ class AttendanceController {
     }
 
     @GetMapping("/date/{date}")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Get Attendance by Date", description = "Get All of the Attendances")
     @Parameters({@Parameter(name = "date", description = "Date", required = true)})
     public ResponseEntity<?> getAttendanceByDate(@PathVariable LocalDate date) {
@@ -97,7 +91,6 @@ class AttendanceController {
     }
 
     @GetMapping("/status/{status}/date/{date}")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Get the total count of attendance by Status and Date", description = "Get All of the Attendances count")
     @Parameters({@Parameter(name = "status", description = "Status", required = true), @Parameter(name = "date", description = "Date", required = true)})
     public ResponseEntity<?> getAttendanceByStatusAndDate(@PathVariable Status status, @RequestParam LocalDate date) {
@@ -105,7 +98,6 @@ class AttendanceController {
     }
 
     @DeleteMapping("/student/{dni}/date/{date}")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Delete a single Attendance", description = "Delete a single Attendance by student dni and date")
     @Parameters({@Parameter(name = "dni", description = "Student dni", required = true), @Parameter(name = "date", description = "Date", required = true)})
     public ResponseEntity<?> delete(@PathVariable Long dni, @RequestParam LocalDate date) {
@@ -114,7 +106,6 @@ class AttendanceController {
     }
 
     @PostMapping("/enabled/allPresent/date/{date}")
-    @PreAuthorize("hasAnyRole('PRECEPTOR', 'TEACHER')")
     @Operation(summary = "Create Attendances to enabled students as all present")
     ResponseEntity<String> allPresentAttendance(@RequestParam LocalDate date) {
         service.createAllPresentAttendance(date);

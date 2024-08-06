@@ -22,7 +22,7 @@ class AttendanceControllerTests {
 
 
 	@Test
-	@WithMockUser("teacher")
+	@WithMockUser(username="teacher", roles={"PRECEPTOR","TEACHER"})
 	public void GetAllAttendanceListStatusOK() throws Exception{
 		mockMvc.perform(MockMvcRequestBuilders.get("/attendance")
 				.contentType(MediaType.APPLICATION_JSON))
