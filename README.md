@@ -37,3 +37,6 @@ Se creo la tabla de usuarios que concentra a todos los usuarios de la api, se di
 Los datos enum fueron creados para simplificar y agilizar este desarrollo.
 
 Para la autorización y autenticación del usuario se utilizo la dependencia de spring-boot-starter-security.
+
+Se utilizo H2, una base de datos relacional en memoria, proporcionada por Spring boot. en principio crei que seria mas agil utilizarla, pero a medida que fueron pasando los dias, me di cuenta que las pruebas se me hacian mas largas ya que tenia que cargar varios datos antes de probar algunos metodos, por lo que creo que para hacer cosas mas chicas es buena, pero si se requieren de varios datos en bd, seria mejor trabajar con algo que persista los datos.
+Ademas una base en memoria sirve solo para probar una aplicación, de hacerse algúna api de este estilo para ambientes productivos, siempre es recomendable persistir los datos en una base de datos, para mejorar la calidad y el control del producto y darle robustes.
