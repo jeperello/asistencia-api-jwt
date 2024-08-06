@@ -1,4 +1,4 @@
-package com.gestion.asistencia;
+package com.gestion.asistencia.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +19,7 @@ public class WebSecurityConfig {
 		http
 				.authorizeHttpRequests((requests) -> requests
 						.requestMatchers("/", "/home").permitAll()
+						.requestMatchers("/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated()
 				)
 				.formLogin((form) -> form
@@ -32,13 +33,30 @@ public class WebSecurityConfig {
 
 	@Bean
 	public UserDetailsService userDetailsService() {
-		UserDetails user =
-				User.withDefaultPasswordEncoder()
-						.username("user")
-						.password("password")
-						.roles("USER")
+		UserDetails admin =	User.withDefaultPasswordEncoder()
+						.username("admin")
+						.password("password123")
+						.roles("ADMIN")
 						.build();
 
-		return new InMemoryUserDetailsManager(user);
+		UserDetails student = User.withDefaultPasswordEncoder()
+				.username("student")
+				.password("password123")
+				.roles("STUDENT")
+				.build();
+
+		UserDetails preceptor = User.withDefaultPasswordEncoder()
+				.username("preceptor")
+				.password("password123")
+				.roles("PRECEPTOR")
+				.build();
+
+		UserDetails teacher = User.withDefaultPasswordEncoder()
+				.username("teacher")
+				.password("password123")
+				.roles("TEACHER")
+				.build();
+
+		return new InMemoryUserDetailsManager(admin, student);
 	}
 }

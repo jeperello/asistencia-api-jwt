@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +22,8 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/attendance_report")
-@Tag(name = "Attendance report")
+@PreAuthorize("hasAnyRole('PRECEPTOR','ADMIN', 'TEACHER')")
+@Tag(name = "Attendance report NOT FOR STUDENTS")
 class AttendanceReportController {
     @Autowired
     AttendanceReportService reportService;
@@ -41,7 +43,7 @@ class AttendanceReportController {
         return new ResponseEntity<>(reportService.getAttendanceReportByDate(date), HttpStatus.OK);
     }
 
-    // TODO hacer el actualizar reporte, por si se desea cambiar alguna falta de algun dia, se deberia poder actualizar
+    // TODO hacer el actualizar reporte, por si se desea cambiar alguna falta de algun dia, quizas el alumno justifica despues la falta? se deberia poder actualizar
 
 
     // TODO descargar reporte en archivo json

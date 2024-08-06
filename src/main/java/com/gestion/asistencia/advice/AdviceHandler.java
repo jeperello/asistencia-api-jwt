@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.nio.file.AccessDeniedException;
+
 @RestControllerAdvice
 class AdviceHandler {
     @ExceptionHandler(NotFoundException.class)
@@ -42,5 +44,12 @@ class AdviceHandler {
                 .body(ex.getMessage());
     }
 
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity accessDeniedException(AccessDeniedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body("Usuario sin acceso.");
+    }
 
 }
