@@ -57,6 +57,6 @@ public class WebSecurityConfig {
 				.roles("TEACHER")
 				.build();
 
-		return new InMemoryUserDetailsManager(admin, student);
+		return new InMemoryUserDetailsManager(admin, student, preceptor, teacher);
 	}
 }
