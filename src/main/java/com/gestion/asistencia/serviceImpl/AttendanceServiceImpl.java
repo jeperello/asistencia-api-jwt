@@ -14,6 +14,7 @@ import com.gestion.asistencia.repository.AttendanceRepository;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.AttendanceService;
 import com.gestion.asistencia.service.StudentService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -156,6 +157,7 @@ class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    @Transactional
     public void deleteByStudentIdAndDate(Long dni, LocalDate date) {
         existAttendaceValidation(dni, date);
         repository.deleteByStudentDniAndDate(dni, date);

@@ -8,6 +8,7 @@ import com.gestion.asistencia.exception.AlreadyExistException;
 import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.UserService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +51,7 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(Long id) {
         repository.findById(id).orElseThrow(() -> new NotFoundException(id, "User"));
         repository.deleteById(id);
