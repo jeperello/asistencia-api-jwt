@@ -2,6 +2,7 @@ package com.gestion.asistencia.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -32,10 +33,11 @@ public class WebSecurityConfig{
 						.requestMatchers("/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated()
 				)
-				.formLogin((form) -> form
-						.loginPage("/login")
-						.permitAll()
-				)
+//				.formLogin((form) -> form
+//						.loginPage("/login")
+//						.permitAll()
+//				)
+				.formLogin(Customizer.withDefaults())
 				.logout((logout) -> logout.permitAll());
 		http.csrf().disable();
 		return http.build();
