@@ -9,6 +9,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -33,13 +36,9 @@ public class WebSecurityConfig{
 						.requestMatchers("/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated()
 				)
-//				.formLogin((form) -> form
-//						.loginPage("/login")
-//						.permitAll()
-//				)
 				.formLogin(Customizer.withDefaults())
 				.logout((logout) -> logout.permitAll());
-		http.csrf().disable();
+		http.csrf(csrf -> csrf.disable());
 		return http.build();
 	}
 
@@ -72,7 +71,6 @@ public class WebSecurityConfig{
 		return new InMemoryUserDetailsManager(admin, student, preceptor, teacher);
 	}
 
-
 	@Bean
 	CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
@@ -83,5 +81,11 @@ public class WebSecurityConfig{
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", configuration);
 		return source;
+	}
+
+	@Bean
+	public static PasswordEncoder passwordEncoder() {
+		//return new BCryptPasswordEncoder();
+		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
 	}
 }
