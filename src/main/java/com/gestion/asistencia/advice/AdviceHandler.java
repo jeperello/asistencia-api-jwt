@@ -4,8 +4,11 @@ import com.gestion.asistencia.exception.AlreadyExistException;
 import com.gestion.asistencia.exception.EnumNotFoundException;
 import com.gestion.asistencia.exception.NotFoundException;
 import org.apache.coyote.BadRequestException;
+import org.hibernate.ObjectNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -50,6 +53,13 @@ class AdviceHandler {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
                 .body("Usuario sin acceso.");
+    }
+
+    @ExceptionHandler({UsernameNotFoundException.class, BadCredentialsException.class})
+    ResponseEntity AuthenticationHandler(ObjectNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body("User name or password is incorrect " + ex.getMessage());
     }
 
 }
