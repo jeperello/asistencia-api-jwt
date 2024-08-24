@@ -1,6 +1,7 @@
 package com.gestion.asistencia.serviceImpl;
 
 
+import com.gestion.asistencia.dto.UserDto;
 import com.gestion.asistencia.entity.MyUserDetails;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.exception.AlreadyExistException;
@@ -8,7 +9,7 @@ import com.gestion.asistencia.exception.NotFoundException;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.UserService;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -18,23 +19,26 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor()
 class UserServiceImpl implements UserService, UserDetailsService {
-    @Autowired
-    UserRepository repository;
+    private final UserRepository repository;
 
     @Override
-    public List<UserInfo> getAll() {
-        return repository.findAll();
+    public List<UserDto> getAll() {
+        return repository.findAll().stream().map(UserInfo::toDTO).toList();
     }
 
     @Override
-    public UserInfo createUser(UserInfo newUser) {
+    public UserDto createUser(UserDto newUser) {
         Optional<UserInfo> userExist = repository.findById(newUser.getDni());
         if (userExist.isPresent()){
             throw new AlreadyExistException("User dni", newUser.getDni().toString());
         }
-        return repository.save(newUser);
+        UserInfo user = newUser.toEntity(newUser);
+        repository.save(user);
+        return newUser;
     }
+
 
     @Override
     public UserInfo getUser(Long id) {
@@ -43,13 +47,24 @@ class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public UserInfo updateUser(UserInfo newUser, Long id) {
-        return repository.findById(id)
-                .map(user -> {     // TODO add all data to update
-                    user.setFirstName(newUser.getFirstName());
-                    return repository.save(newUser);
-                })
-                .orElseThrow(() -> new NotFoundException(id, "User"));
+    public void updateUser(UserDto newUser, Long id) {
+        UserInfo user = repository.findById(id).orElseThrow(() -> new NotFoundException(id, "User"));
+        // TODO add all data to update
+        if(!newUser.getFirstName().isEmpty()){
+            user.setFirstName(newUser.getFirstName());
+        }
+        if(!newUser.getLastName().isEmpty()){
+            user.setLastName(newUser.getLastName());
+        }
+        repository.save(user);
+                /*.map(user -> {
+                    if(!newUser.getFirstName().isEmpty()){
+                        user.setFirstName(newUser.getFirstName());
+                    }
+                    // EL MAP Es un metodo de optional, va a retornar esto
+                    return repository.save(user);
+                })*/
+
     }
 
     @Override

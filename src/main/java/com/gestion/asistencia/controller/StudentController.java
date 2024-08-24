@@ -1,5 +1,6 @@
 package com.gestion.asistencia.controller;
 
+import com.gestion.asistencia.dto.UserDto;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.service.StudentService;
 import com.gestion.asistencia.service.UserService;
@@ -60,8 +61,9 @@ class StudentController {
 
     @Operation(summary = "Update student by dni")
     @PutMapping("/{dni}")
-    ResponseEntity<UserInfo> updateStudent(@RequestBody UserInfo user, @PathVariable Long dni) {
+    ResponseEntity<UserDto> updateStudent(@RequestBody UserDto user, @PathVariable Long dni) {
         userService.updateUser(user, dni);
+        user.setDni(dni);
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
 

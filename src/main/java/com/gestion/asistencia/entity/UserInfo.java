@@ -1,6 +1,8 @@
 package com.gestion.asistencia.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gestion.asistencia.dto.AttendanceDto;
+import com.gestion.asistencia.dto.UserDto;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -13,6 +15,8 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -21,6 +25,8 @@ import java.util.List;
 @Entity
 @Data
 @NoArgsConstructor
+@Builder
+@AllArgsConstructor
 public class UserInfo {
     // El nombre User es una de las palabras reservadas por H2, por eso queda como UserInfo
     // Esta tabla guardara los datos de todos los usuarios, y los diferenciare por el role.
@@ -43,4 +49,12 @@ public class UserInfo {
     @JsonIgnore
     @ManyToOne(cascade = CascadeType.ALL)
     private Role role;
+
+    public UserDto toDTO() {
+        return UserDto.builder().dni(dni)
+                .firstName(firstName)
+                .lastName(lastName)
+                .email(email)
+                .nationality(nationality).build();
+    }
 }

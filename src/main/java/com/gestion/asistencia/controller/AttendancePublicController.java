@@ -2,6 +2,7 @@ package com.gestion.asistencia.controller;
 
 import com.gestion.asistencia.dto.AttendanceDto;
 import com.gestion.asistencia.dto.AttendanceUpdateDto;
+import com.gestion.asistencia.dto.UserDto;
 import com.gestion.asistencia.entity.UserInfo;
 import com.gestion.asistencia.enums.Status;
 import com.gestion.asistencia.service.AttendanceService;
@@ -52,8 +53,10 @@ class AttendancePublicController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update User by id")
-    ResponseEntity<UserInfo> updateUser(@RequestBody UserInfo user, @PathVariable Long id) {
-        return new ResponseEntity<>(userService.updateUser(user, id), HttpStatus.OK);
+    ResponseEntity<UserDto> updateUser(@RequestBody UserDto user, @PathVariable Long dni) {
+        userService.updateUser(user, dni);
+        user.setDni(dni);
+        return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
 }

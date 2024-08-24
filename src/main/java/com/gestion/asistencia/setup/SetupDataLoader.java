@@ -7,6 +7,8 @@ import com.gestion.asistencia.repository.RoleRepository;
 import com.gestion.asistencia.repository.UserRepository;
 import com.gestion.asistencia.service.RoleService;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SetupDataLoader implements
         ApplicationListener<ContextRefreshedEvent> {
+    private static final Logger log = LoggerFactory.getLogger(SetupDataLoader.class);
     private final String sRole = Roles.ROLE_STUDENT.getValue();
     boolean alreadySetup = false;
     @Autowired
@@ -55,7 +58,7 @@ public class SetupDataLoader implements
         user.setNationality("argentino");
         user.setEmail("test@test.com");
         user.setRole(adminRole);
-        userRepository.save(user);
+        log.info("Preloading " + userRepository.save(user));
     }
 
     private void createStudent() {
@@ -68,7 +71,7 @@ public class SetupDataLoader implements
         user.setNationality("argentino");
         user.setEmail("student@test.com");
         user.setRole(studentRole);
-        userRepository.save(user);
+        log.info("Preloading " + userRepository.save(user));
     }
 
     private void createStudent2() {
@@ -81,7 +84,7 @@ public class SetupDataLoader implements
         user.setNationality("argentino");
         user.setEmail("student@test.com");
         user.setRole(studentRole);
-        userRepository.save(user);
+        log.info("Preloading " + userRepository.save(user));
     }
 
     private void createStudent3() {
@@ -94,7 +97,7 @@ public class SetupDataLoader implements
         user.setNationality("argentino");
         user.setEmail("student@test.com");
         user.setRole(studentRole);
-        userRepository.save(user);
+        log.info("Preloading " + userRepository.save(user));
     }
 
 }
