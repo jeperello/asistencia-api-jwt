@@ -47,7 +47,7 @@ class AttendancePublicController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get User by id")
-    ResponseEntity<UserInfo> getUser(@PathVariable Long id) {
+    ResponseEntity<UserInfo> getUser(@PathVariable("id") Long id) {
         return new ResponseEntity<>(userService.getUser(id), HttpStatus.OK);
     }
 
